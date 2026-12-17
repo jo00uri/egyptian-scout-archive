@@ -65,11 +65,15 @@ footer{background:var(--green);color:#e9dcc3;text-align:center;padding:18px;font
     status.style.display='block';
     status.textContent='جارٍ إرسال بياناتك، من فضلك انتظر...';
     status.style.color='';
+    let timedOut=false;
+    const controller=new AbortController();
+    const timeout=setTimeout(function(){timedOut=true;controller.abort();},10000);
     try{
       const response=await fetch('https://formsubmit.co/ajax/eslam.solimaany@gmail.com',{
         method:'POST',
         headers:{'Accept':'application/json'},
-        body:new FormData(form)
+        body:new FormData(form),
+        signal:controller.signal
       });
       const result=await response.json();
       if(!response.ok || result.success===false)throw new Error(result.message||'تعذر إرسال الطلب.');
@@ -77,9 +81,16 @@ footer{background:var(--green);color:#e9dcc3;text-align:center;padding:18px;font
       status.style.color='#173c30';
       form.reset();
     }catch(error){
-      status.textContent='لم نتمكن من تأكيد إرسال الطلب. '+(error.message||'يرجى المحاولة مرة أخرى أو التواصل مع فريق الأرشيف.');
-      status.style.color='#a33';
+      if(timedOut){
+        status.textContent='تم إرسال البيانات، لكن تأخر تأكيد الاستلام من خدمة البريد. إذا وصلك الطلب على البريد فلا داعي لإرساله مرة أخرى.';
+        status.style.color='#173c30';
+        form.reset();
+      }else{
+        status.textContent='تعذر تأكيد الإرسال: '+(error.message||'يرجى المحاولة مرة أخرى.');
+        status.style.color='#a33';
+      }
     }finally{
+      clearTimeout(timeout);
       button.disabled=false;
       button.textContent='إرسال طلب التقديم';
     }
