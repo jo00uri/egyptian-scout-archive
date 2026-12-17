@@ -34,7 +34,8 @@ footer{background:var(--green);color:#e9dcc3;text-align:center;padding:18px;font
 <div class="req"><span class="num">٨</span><div><strong>احترام حقوق الملكية والتراث</strong><p>احترام حقوق الملكية الفكرية والحفاظ على التراث التاريخي للحركة الكشفية.</p></div></div>
 </div></section>
 <section class="panel"><h2>استمارة التقديم</h2><p class="note">املأ البيانات التالية لإرسال طلب الانضمام إلى برنامج شارة الأرشيف.</p>
-<form action="https://formsubmit.co/eslam.solimaany@gmail.com" method="POST">
+<form id="badgeApplicationForm" action="https://formsubmit.co/eslam.solimaany@gmail.com" method="POST">
+<input type="hidden" name="_url" value="https://egyptian-scout-archive.pages.dev/badge.html">
 <input type="hidden" name="_subject" value="طلب تقديم جديد - شارة الأرشيف الكشفي المصري">
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_captcha" value="true">
@@ -46,8 +47,43 @@ footer{background:var(--green);color:#e9dcc3;text-align:center;padding:18px;font
 <label>الجمعية الكشفية *<input name="الجمعية الكشفية" required placeholder="اكتب اسم الجمعية الكشفية"></label>
 <label>المحافظة<input name="المحافظة"></label>
 <label class="full">هل حضرت أحد معارض الأرشيف؟ *<select name="حضور معرض" required><option value="">اختر</option><option>نعم</option><option>لا</option></select></label>
-<div class="full"><button class="submit" type="submit">إرسال طلب التقديم</button></div>
+<div class="full"><button class="submit" id="badgeSubmitButton" type="submit">إرسال طلب التقديم</button><p id="badgeFormStatus" class="note" role="status" aria-live="polite" style="display:none;margin-top:12px"></p></div>
 </form></section>
 </main>
 <footer>© الأرشيف الكشفي المصري</footer>
+<script>
+(function(){
+  const form=document.getElementById('badgeApplicationForm');
+  if(!form)return;
+  const button=document.getElementById('badgeSubmitButton');
+  const status=document.getElementById('badgeFormStatus');
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    button.disabled=true;
+    button.textContent='جارٍ إرسال الطلب...';
+    status.style.display='block';
+    status.textContent='جارٍ إرسال بياناتك، من فضلك انتظر...';
+    status.style.color='';
+    try{
+      const response=await fetch('https://formsubmit.co/ajax/eslam.solimaany@gmail.com',{
+        method:'POST',
+        headers:{'Accept':'application/json'},
+        body:new FormData(form)
+      });
+      const result=await response.json();
+      if(!response.ok || result.success===false)throw new Error(result.message||'تعذر إرسال الطلب.');
+      status.textContent='تم إرسال طلبك بنجاح. شكرًا لاهتمامك بشارة الأرشيف الكشفي المصري.';
+      status.style.color='#173c30';
+      form.reset();
+    }catch(error){
+      status.textContent='لم نتمكن من تأكيد إرسال الطلب. '+(error.message||'يرجى المحاولة مرة أخرى أو التواصل مع فريق الأرشيف.');
+      status.style.color='#a33';
+    }finally{
+      button.disabled=false;
+      button.textContent='إرسال طلب التقديم';
+    }
+  });
+})();
+</script>
 </body></html>
